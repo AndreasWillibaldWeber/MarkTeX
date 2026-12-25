@@ -372,7 +372,7 @@ func (g *Generator) LeaveTableCell(_ *ast.TableCell) visitor.WalkAction {
 // ─── Inline nodes ─────────────────────────────────────────────────────────────
 
 func (g *Generator) EnterText(n *ast.Text) visitor.WalkAction {
-	g.write(escapeText(n.Value))
+	g.write(renderText(n.Value))
 	return visitor.WalkContinue
 }
 
@@ -443,7 +443,7 @@ func (g *Generator) EnterImage(n *ast.Image) visitor.WalkAction {
 		g.write("\\begin{figure}[h]\n")
 		g.write("  \\centering\n")
 		g.writef("  \\includegraphics{%s}\n", escapeText(n.Destination))
-		g.writef("  \\caption{%s}\n", escapeText(alt))
+		g.writef("  \\caption{%s}\n", renderText(alt))
 		g.write("\\end{figure}")
 	} else {
 		g.writef("\\includegraphics{%s}", escapeText(n.Destination))

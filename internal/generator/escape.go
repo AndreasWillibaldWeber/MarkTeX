@@ -42,6 +42,37 @@ func escapeText(s string) string {
 	return b.String()
 }
 
+// renderText escapes regular text content for LaTeX and translates ASCII
+// arrows in prose: "Test -> Test" becomes "Test \to Test". Verbatim contexts
+// (code spans, math, URLs, label keys) keep using escapeText directly.
+func renderText(s string) string {
+	s = escapeText(s)
+	if !strings.Contains(s, "->") {
+		return s
+	}
+	var b strings.Builder
+	b.Grow(len(s) + 8)
+	for i := 0; i < len(s); i++ {
+		if s[i] == '-' && i+1 < len(s) && s[i+1] == '>' {
+			b.WriteString(`\to`)
+			// A TeX control word continues through ASCII letters, so \to
+			// directly before a letter would swallow it ("a->b" must not
+			// become "\tob"); {} ends the control word.
+			if i+2 < len(s) && isASCIILetter(s[i+2]) {
+				b.WriteString("{}")
+			}
+			i++ // skip '>'
+			continue
+		}
+		b.WriteByte(s[i])
+	}
+	return b.String()
+}
+
+func isASCIILetter(c byte) bool {
+	return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
+}
+
 // escapeURL escapes characters in a URL for use inside \href{...}.
 // hyperref handles most URL characters correctly; we only need to escape
 // the small set of characters that break hyperref's argument parsing.
