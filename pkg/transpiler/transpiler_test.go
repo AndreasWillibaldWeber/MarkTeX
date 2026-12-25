@@ -1632,3 +1632,41 @@ func TestEmphasisWithOtherInlineConstructs(t *testing.T) {
 		})
 	}
 }
+
+func TestTextArrowIssue07(t *testing.T) {
+	got := transpile(t, "Test -> Test\n", transpiler.ExtAll)
+	if want := "Test \\to Test\n\n"; got != want {
+		t.Errorf("want exactly %q\ngot:        %q", want, got)
+	}
+}
+
+// TestTextArrow checks that "->" in prose becomes \to while code spans, math,
+// link destinations and escaped hyphens are left alone.
+func TestTextArrow(t *testing.T) {
+	tests := []struct {
+		name  string
+		input string
+		want  string
+	}{
+		{"multiple arrows", "a -> b -> c", `a \to b \to c`},
+		{"arrow before letter", "a->b", `a\to{}b`},
+		{"arrow before digit", "1->2", `1\to2`},
+		{"arrow in emphasis", "**a -> b**", `\textbf{a \to b}`},
+		{"arrow in heading", "## a -> b", `\subsection{a \to b}`},
+		{"arrow in link text", "[a -> b](https://example.com)", `\href{https://example.com}{a \to b}`},
+		{"arrow in image caption", "![a -> b](img.png)", `\caption{a \to b}`},
+		{"link destination unchanged", "[x](https://example.com/a->b)", `\href{https://example.com/a->b}{x}`},
+		{"code span unchanged", "`a -> b`", `\texttt{a -> b}`},
+		{"fenced code unchanged", "```\na -> b\n```", `a -> b`},
+		{"inline math unchanged", "$a -> b$", `$a -> b$`},
+		{"escaped hyphen is not an arrow", `a\->b`, `a->b`},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got := transpile(t, tc.input, transpiler.ExtAll)
+			if !strings.Contains(got, tc.want) {
+				t.Errorf("missing %q\ngot: %q", tc.want, got)
+			}
+		})
+	}
+}

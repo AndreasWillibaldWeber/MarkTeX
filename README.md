@@ -98,8 +98,11 @@ Setext headings (`===` underline → `\section`, `---` underline → `\subsectio
 | `~~strikethrough~~` | `\sout{strikethrough}` (requires `ulem`) |
 | `\*escaped\*` | literal `*` |
 | `&amp;`, `&#65;`, `&#x41;` | decoded Unicode character |
+| `->` | `\to` (ASCII arrow in prose) |
 | `$E=mc^2$` | `$E=mc^2$` (verbatim TeX math, extension `math`) |
 | `$$E=mc^2$$` | `\[E=mc^2\]` (display math, extension `math`) |
+
+In regular text `->` is transcribed as `\to`; inside code spans, code blocks, math, URLs and label keys it stays literal. When `->` is directly followed by an ASCII letter an empty group is inserted (`a->b` → `a\to{}b`) so the LaTeX control word cannot swallow the letter.
 
 Emphasis follows the CommonMark delimiter rules (left- and right-flanking runs and the rule of three), so adjacent runs such as `***a****b***c**` split into bold-italic, italic and bold, `_` never acts inside a word (`snake_case_name` stays literal), unmatched delimiters stay literal, and emphasis may span a soft line break.
 
